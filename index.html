@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cine Rodrigo FINAL</title>
+
+<style>
+body {
+    background: #000;
+    color: #fff;
+    font-family: Arial;
+    margin: 0;
+}
+
+header {
+    text-align: center;
+    padding: 15px;
+    background: #111;
+}
+
+h1 {
+    color: #e50914;
+}
+
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    padding: 15px;
+}
+
+.card {
+    width: 180px;
+    background: #141414;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+.card img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+}
+
+.card h3 {
+    font-size: 14px;
+    padding: 8px;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #e50914;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+#playerBox {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: black;
+    display: none;
+}
+
+video {
+    width: 100%;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎬 Cine Rodrigo</h1>
+</header>
+
+<div class="container" id="lista"></div>
+
+<div id="playerBox">
+    <video id="player" controls></video>
+</div>
+
+<script>
+// 🔑 SUA API (já aplicada)
+const API_KEY = "1fe79bd560fe1a17c8fcf85d14217477";
+
+// imagens TMDB
+const IMG = "https://image.tmdb.org/t/p/w500";
+
+// fallback imagem
+const NO_IMG = "https://via.placeholder.com/500x750?text=Sem+Imagem";
+
+// 🎬 fallback (vídeos reais)
+const filmesLocal = [
+{
+    titulo: "Sintel",
+    capa: "https://archive.org/download/Sintel/sintel.jpg",
+    url: "https://archive.org/download/Sintel/sintel-2048-surround.mp4"
+},
+{
+    titulo: "Big Buck Bunny",
+    capa: "https://archive.org/download/BigBuckBunny_328/BigBuckBunny.jpg",
+    url: "https://archive.org/download/BigBuckBunny_328/BigBuckBunny_512kb.mp4"
+}
+];
+
+// 🚀 carregar filmes
+async function carregarFilmes() {
+    try {
+        const res = await fetch(`https://api.themoviedb.org/3/movie/popular?api_key=${API_KEY}&language=pt-BR`);
+
+        if (!res.ok) throw new Error("Erro API");
+
+        const data = await res.json();
+
+        renderAPI(data.results);
+
+    } catch (e) {
+        console.log("❌ API falhou:", e);
+        renderLocal();
+    }
+}
+
+// 🎬 render API
+function renderAPI(filmes) {
+    const lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    filmes.forEach(f => {
+        const img = f.poster_path ? IMG + f.poster_path : NO_IMG;
+
+        lista.innerHTML += `
+            <div class="card">
+                <img src="${img}">
+                <h3>${f.title}</h3>
+                <button onclick="alert('Filme real não tem player aqui ainda.')">
+                    Ver detalhes
+                </button>
+            </div>
+        `;
+    });
+
+    renderLocal();
+}
+
+// 🎥 filmes com player real
+function renderLocal() {
+    const lista = document.getElementById("lista");
+
+    filmesLocal.forEach(f => {
+        lista.innerHTML += `
+            <div class="card">
+                <img src="${f.capa}">
+                <h3>${f.titulo}</h3>
+                <button onclick="play('${f.url}')">
+                    ▶ Assistir
+                </button>
+            </div>
+        `;
+    });
+}
+
+// ▶️ player
+function play(url) {
+    const p = document.getElementById("player");
+
+    p.src = url;
+    document.getElementById("playerBox").style.display = "block";
+
+    p.load();
+    p.play().catch(() => {});
+}
+
+carregarFilmes();
+</script>
+
+</body>
+</html>
